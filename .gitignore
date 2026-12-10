@@ -1,0 +1,47 @@
+# Build outputs
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backups (for manual backup workflow)
+*.bak
+*.orig
+*.backup
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Cache directories
+.cache/
+
+tsconfig.tsbuildinfo
+*.tgz
+backup.patch
+*.bak-*
+DEPLOY_INFO
+
+# Sanitization guards — these must never enter the public repo
+*.wav
+interactions.jsonl
+.hound/
+face_refs/
+face_ref.jpg

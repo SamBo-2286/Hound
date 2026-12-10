@@ -1,0 +1,30 @@
+{
+  "architecture": {
+    "type": "LSTM",
+    "n_mfcc": 13,
+    "lstm_hidden": 64,
+    "lstm_layers": 2,
+    "fc_hidden": 32,
+    "total_params": 55617
+  },
+  "normalization": {
+    "mean": 0.7809290885925293,
+    "std": 51.81159973144531
+  },
+  "training": {
+    "n_epochs": 100,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "n_positive": 39,
+    "n_negative": 50
+  },
+  "audio": {
+    "sample_rate": 16000,
+    "hop_length": 512,
+    "n_mels": 40,
+    "n_fft": 2048,
+    "max_frames": 80
+  },
+  "threshold": 0.05
+}

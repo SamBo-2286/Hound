@@ -1,0 +1,16 @@
+[Unit]
+Description=HOUND Object Detector (YOLOv8n)
+After=hound-mjpeg.service
+
+[Service]
+Type=simple
+ExecStart=/opt/ollie-body/hound-wake-venv/bin/python /opt/ollie-body/bin/detector-server.py
+WorkingDirectory=/opt/ollie-body
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hound-detector
+
+[Install]
+WantedBy=default.target
