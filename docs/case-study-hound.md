@@ -10,7 +10,7 @@ I wanted an always-on AI presence in my home that I could talk to from across th
 - **HUD:** Next.js served to a 1280×1024 Chromium kiosk on the TV. 17-state pixel avatar, lock screen, panels (chat, camera feed, system stats, vault graph, themes).
 - **Nine systemd user services on the body:** HUD (:3000), WebSocket voice bridge (:8092), Whisper STT (:8090), TTS (:8091), local LLM (:8093, Qwen2.5-VL-3B, CPU-only, ~0.6 tok/s on demand), MJPEG camera stream (:8084/8085), YOLOv8n detector (:18765), wake-word detector, kiosk.
 - **Camera pipeline:** C920 → ffmpeg → MJPEG stream → detector + HUD + on-demand frame grabs.
-- **Custom wake word:** energy VAD → librosa MFCC → small LSTM (~55K params) → ONNX. Trained on the brain's V100, inferred on the body's CPU. Rejected Porcupine (requires a cloud account to build the keyword) and Whisper (far too heavy for a one-word trigger).
+- **Custom wake word:** energy VAD → librosa MFCC → small LSTM (~56K params) → ONNX. Trained on the brain's V100, inferred on the body's CPU. Rejected Porcupine (requires a cloud account to build the keyword) and Whisper (far too heavy for a one-word trigger).
 - **Face pipeline:** YOLOv8n person detection → face_recognition match against a reference face.
 - **Deploy gate:** one script — build on brain, tar the whole tree, wipe-and-extract on body, restart, wire-verify, with automatic rollback and SHA/BUILD_ID stamping on every release.
 

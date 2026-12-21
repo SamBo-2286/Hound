@@ -8,14 +8,13 @@
 HOUND. Otto is the assistant: the 3B body model's persona, the chat UI, and spoken self-reference.
 `OTTO-GUIDE.md` v1 is Otto's canonical operating document; `BODY_SYSTEM_PROMPT` in `voice-bridge.py` is its
 distilled version (a short prompt for the 4096-token model). If the two disagree, the guide wins — update
-the guide first, the prompt second. Command chain: owner → Ollie (main AI, brain) → Otto (body) → TV
-(Phase F). When Otto says "I will ask the main AI." (exact, final, byte-for-byte), Ollie takes over and
-Otto speaks Ollie's answer. For Phase B, a deterministic intent layer was chosen (bridge-side
+the guide first, the prompt second. Command chain: owner → Ollie (main AI, brain) → Otto (body) → TV. When Otto says "I will ask the main AI." (exact, final, byte-for-byte), Ollie takes over and
+Otto speaks Ollie's answer. A deterministic intent layer was chosen (bridge-side
 classification; action trigger lines leave the prompt) over prompt-only command handling.
-**Evidence:** Work order OTTO-SOUL (Phase A of the pre-P5 communication plan, approved 2026-11-28):
+**Evidence:** change approved 2026-11-28:
 deployed `4ce022a` (gate exit 0), wire-verified (bridge line 85 "You are Otto…", chunk grep, identity smoke
 test), TV-verified 2026-11-28 (voice name → Otto, placeholder, wordmark unchanged).
-**Resolution:** Merged to master 2026-11-28 (`407ff43`). Phase B next.
+**Resolution:** Merged to master 2026-11-28 (`407ff43`).
 
 ---
 
@@ -48,16 +47,16 @@ the repo code is what is running.
 
 ## 2026-10-25 Audio device indices shift between boots
 The C920 microphone was index 5 on one boot and 0 on the next. Do not hardcode the index; probe
-`get_device_count()` / `get_device_info_by_index()` or select by name (backlog B14). The C920's PulseAudio level
+`get_device_count()` / `get_device_info_by_index()` or select by name. The C920's PulseAudio level
 was -50 dB (effectively muted) until raised by 20 dB.
 
 ## 2026-10-25 V100 (compute capability 7.0) and PyTorch
 Newer CUDA builds of PyTorch can lack V100 kernels (`no kernel image is available`). Test a tensor on cuda before
-training and fall back to CPU; for this 55K-parameter model, 100 epochs on CPU takes seconds.
+training and fall back to CPU; for this ~56K-parameter model, 100 epochs on CPU takes seconds.
 
 ## 2026-10-25 HUD came back locked after login (kiosk localStorage)
-A persisted `isLocked` made the HUD restore a locked state after login. STATUS says Card 1 removed that
-localStorage use (verify). Do not "fix" such bugs by deleting `/tmp/chromium-profile` or its Local Storage: it holds
+A persisted `isLocked` made the HUD restore a locked state after login. Project records indicate that
+localStorage use was removed by a later change (unverified). Do not "fix" such bugs by deleting `/tmp/chromium-profile` or its Local Storage: it holds
 the HUD password hash and settings, and the cause is in the code.
 
 ## 2026-10-24 Wake word: custom MFCC+LSTM classifier on the body
@@ -126,7 +125,7 @@ Act only on transitions (on→off), not every tick. **Pattern:** edge-triggered,
 ## 2026-10-11 C920 freeze / USB autosuspend
 Symptom: feed ~22 bytes, ffmpeg alive but blocked. A udev rule
 (`/etc/udev/rules.d/99-c920-no-autosuspend.rules`) disables autosuspend; `power/autosuspend_delay_ms` reads
-`-1000` when it works. `mjpeg-watchdog.timer` was tried and is now **disabled** (per the Oct 21 skill, replaced by the keepalive in
+`-1000` when it works. `mjpeg-watchdog.timer` was tried and is now **disabled** (replaced by the keepalive in
 `mjpeg-stream.py`). The camera can still freeze; the fix is a physical replug plus stop/start of `hound-mjpeg`.
 
 ## 2026-10-11 Competing MJPEG processes
@@ -138,8 +137,8 @@ Brain copies of scripts had stale ports (8082/8083) while the body ran 8084/8085
 
 ---
 
-## 2026-11-12 P3-P4 complete: all features deployed and TV-verified
-**Decision:** Phases 3-5 planning is outdated — all P3 features (P3.4 Theme, P3.3 Toast+Sentiment, P3.2 Health Monitor, P3.1 Display Panel), P4.3 Voice Command Registry, and D1 Password hash fix are deployed and TV-verified. PHASE3-5-PLAN.md rewritten to reflect remaining work is code debt (#1-#4), integration gaps (toast integration, light mode), cosmetics, and P5 deferred. Implementation order: debt #1→#2→#3→#4, then toast integration, light mode, cosmetics, vault graph canvas.
+## 2026-11-12 Feature phases complete: all features deployed and TV-verified
+**Decision:** the phase plan was outdated — all display-panel, theme, toast+sentiment, health-monitor, voice-command-registry, and password-hash work is deployed and TV-verified. The plan was rewritten to reflect that remaining work is code debt (#1-#4), integration gaps (toast integration, light mode), cosmetics, and the public-release layer. Implementation order: debt #1→#2→#3→#4, then toast integration, light mode, cosmetics, vault graph canvas.
 
 ## 2026-10-30 Model swap: Qwen2.5-VL-3B (vision) replaces Qwen2.5-3B (text-only)
 **Decision:** replaced `/opt/ollie-body/models/qwen2.5-3b-instruct-q3_k_m.gguf` with `Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf` (1.9 GB) + `mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf` (845 MB). Rebuilt `llama-server` from source with `-DGGML_MTMD=ON` to enable multimodal support. Updated `hound-body-model.service` to load both files with `--mmproj`. Service restarts automatically via systemd.
@@ -178,7 +177,7 @@ Brain copies of scripts had stale ports (8082/8083) while the body ran 8084/8085
 ## 2026-11-15 D8 Polling batch: tree-shake fix + React hook-call fix
 **Bug (tree-shake):** `poll-batch.ts` was absent from all client chunks. Turbopack treated it as server-side code. **Fix:** `"use client"` as line 1. Deployed 2026-11-15 (SHA 7b130d5), TV-verified.
 **Bug (hook-call):** `usePollBatch` called inside `useEffect` callbacks — violated React Rules of Hooks (#321). **Fix:** lifted hook to component top level, wrapped callbacks in `useCallback`. TV-verified 2026-11-15.
-**Resolution:** Both bugs resolved. D8 TV-verified 2026-11-15, SHA 7b130d5. See `code debt/D8 Polling batch/SPEC.md` for full details.
+**Resolution:** Both bugs resolved. D8 TV-verified 2026-11-15, SHA 7b130d5.
 
 ## 2026-10-28 Camera feed: delay and freeze came from frame backlog and undrained ffmpeg pipe
 **Decision:** the fix is in `mjpeg-stream.py`: newest-frame-only reader (`read1()`), publish only the newest complete frame, `-nostdin -nostats -loglevel warning`, a stderr drain thread. Not a stale-connection issue.
