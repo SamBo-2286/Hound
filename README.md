@@ -2,12 +2,11 @@
 
 A local-first, two-machine AI assistant system. **HOUND** is the infrastructure; **Otto** is the voice assistant that lives on it. No cloud dependencies, no per-token billing, no conversation leaves the house.
 
-Everything runs on hardware I owned before any of this started: a 4-core, CPU-only mini-PC facing the TV, and a build/inference machine with two Tesla V100s. The constraints are the design.
+Everything runs on hardware I own: a 4-core, CPU-only mini-PC facing the TV, and a build/inference machine with three Tesla V100s. The constraints are the design.
 
 > **Status:** 15+ features deployed and verified on the living-room TV. Actively developed.
 
-![demo placeholder](docs/demo.gif)
-<!-- Demo video/GIF: walk-through of wake word → voice query → HUD response → escalation to the main AI -->
+**Demo:** full walk-through — wake word → voice query → HUD response → escalation to the main AI. Hosted as an asset in this repo's [GitHub Releases](https://github.com/SamBo-2286/hound/releases) (goes live at first publish).
 
 ## What it does
 
@@ -22,10 +21,10 @@ Everything runs on hardware I owned before any of this started: a 4-core, CPU-on
 
 | | Role | Specs |
 |---|---|---|
-| **Brain** | builds, serves inference, memory | Ryzen 5 5500 (6C/12T), 46 GB DDR4, 2× Tesla V100-SXM2 16 GB + GTX 1080, Ubuntu 24.04 |
+| **Brain** | builds, serves inference, memory | Ryzen 5 5500 (6C/12T), 46 GB DDR4, 3× Tesla V100-SXM2 16 GB + GTX 1080, Ubuntu 24.04 |
 | **Body** | everything facing the TV | Intel i5-7400 (4C, CPU-only), Debian, Chromium kiosk, 9 systemd services |
 
-The body runs a hard load-average budget (< 1.5) — every polling or inference loop on it has a cadence cap and a pause condition. The brain serves 14 local models through llama-swap (Qwen3.5/3.6/3.8 family, Gemma 4, gpt-oss-20b, Qwen2.5 coder/VL) plus Qdrant and a Hindsight memory store in Docker.
+The body runs a hard load-average budget (< 1.5) — every polling or inference loop on it has a cadence cap and a pause condition. The brain serves 17 registered models through llama-swap (Qwen3/3.5/3.6/3.8/4 families, Qwen3-VL, Gemma 4, gpt-oss-20b, Qwen2.5 coder/VL) plus Qdrant and a Hindsight memory store in Docker.
 
 ## Architecture
 
@@ -57,7 +56,7 @@ bin/                      motion alert helper
 wake-word/                training scripts, runtime detector, trained ONNX model
 bridge/                   brain-side gateway (escalation target)
 deploy/                   the deploy gate (build → ship → wipe → verify)
-docs/                     decision log; this README's companion architecture doc
+docs/                     decision log; architecture doc; case study; journey; memory-migration writeup
 ```
 
 ## Deploy gate
@@ -76,5 +75,6 @@ Training audio, face references, interaction logs, credentials, and personal vau
 
 ## Related writing
 
-- Case study: the full build story, incidents, and lessons (in the portfolio)
-- Journey: from old hardware and retired RPC clusters to this system
+- [Case study](docs/case-study-hound.md): the full build story, incidents, and lessons
+- [Journey](docs/the-journey.md): from old hardware and retired RPC clusters to this system
+- [Memory migration](docs/memory-migration.md): the build-vs-switch decision (Honcho → Hindsight)

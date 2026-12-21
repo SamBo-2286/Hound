@@ -46,7 +46,7 @@ SPOKEN_MAX_CHARS = 450
 BRAIN_MODELS_URL = "http://10.0.0.1:8080/v1/models"
 
 # ── Deterministic intent layer (Phase B) ──
-# Sam's words (whisper transcript or typed text) are classified BEFORE the model
+# The user's words (whisper transcript or typed text) are classified BEFORE the model
 # is called. A matched intent fires the HUD command directly and speaks a fixed
 # confirmation — the model is not consulted (SPEC-otto-intent.md D1/D2).
 # Word-boundary matching: "unlock the screen" must NOT match "lock the screen".
@@ -113,7 +113,7 @@ def _negated_before(norm: str, match_start: int) -> bool:
 
 
 def _classify_intent(text: str) -> str | None:
-    """Classify Sam's words into a HUD command. Deterministic, pre-model.
+    """Classify the user's words into a HUD command. Deterministic, pre-model.
 
     Returns the voiceCommand value (see lib/voice-commands.ts) or None (fall
     through to the model path). First match wins; one intent per utterance
@@ -210,7 +210,7 @@ def _cap_spoken(text: str) -> str:
 
 
 # ── Phase D (memory loop) ──
-# Interaction log: one JSONL line per Otto<->Sam interaction, append-only.
+# Interaction log: one JSONL line per Otto<->user interaction, append-only.
 # The file lives on the body OUTSIDE deploy.sh's ITEMS, so it survives deploys.
 # The brain's weekly extraction job reads it. Best-effort: logging must never
 # break a conversation. No secrets, no audio.
@@ -1033,7 +1033,7 @@ async def handle_client(websocket):
                     await websocket.send(json.dumps({"type": "cameraActive", "active": False}))
                     continue  # Don't fall through to normal mic handler
 
-                # Phase B: deterministic intent layer — classify Sam's words before the model.
+                # Phase B: deterministic intent layer — classify the user's words before the model.
                 # A match fires the HUD command and speaks a fixed confirmation; no model call.
                 intent = _classify_intent(text)
                 if intent:

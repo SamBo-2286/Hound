@@ -24,8 +24,8 @@ Also excluded: an early wake-word evaluation report (metrics from a model whose 
 
 ## Build and media artifacts
 
-`.next/`, `node_modules/`, `__pycache__/`, TypeScript build info, deploy metadata, and personal video recordings (camera test footage, TV-test recordings) are not part of the source. A demo recording will be added separately once edited.
+`.next/`, `node_modules/`, `__pycache__/`, TypeScript build info, deploy metadata, and personal video recordings (camera test footage, TV-test recordings) are not part of the source. The demo video is hosted as a GitHub Release asset rather than committed to the repo.
 
 ## Verification
 
-Before publishing, the tree was swept for: personal paths (`/home/sam`), personal names and places, credential patterns (`api_key`, `token`, `secret`, `password` outside legitimate UI/logic uses), and biometric file types. All clean. All Python and shell files pass syntax checks.
+Before publishing, the tree was swept for: personal paths, personal names and places, credential patterns (`api_key`, `token`, `secret`, `password` outside legitimate UI/logic uses), and biometric file types. All clean. All Python and shell files pass syntax checks.

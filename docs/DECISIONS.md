@@ -8,13 +8,13 @@
 HOUND. Otto is the assistant: the 3B body model's persona, the chat UI, and spoken self-reference.
 `OTTO-GUIDE.md` v1 is Otto's canonical operating document; `BODY_SYSTEM_PROMPT` in `voice-bridge.py` is its
 distilled version (a short prompt for the 4096-token model). If the two disagree, the guide wins — update
-the guide first, the prompt second. Command chain: Sam → Ollie (main AI, brain) → Otto (body) → TV
+the guide first, the prompt second. Command chain: owner → Ollie (main AI, brain) → Otto (body) → TV
 (Phase F). When Otto says "I will ask the main AI." (exact, final, byte-for-byte), Ollie takes over and
 Otto speaks Ollie's answer. For Phase B, a deterministic intent layer was chosen (bridge-side
 classification; action trigger lines leave the prompt) over prompt-only command handling.
-**Evidence:** Work order OTTO-SOUL (Phase A of the pre-P5 communication plan, approved by Sam 2026-11-28):
+**Evidence:** Work order OTTO-SOUL (Phase A of the pre-P5 communication plan, approved 2026-11-28):
 deployed `4ce022a` (gate exit 0), wire-verified (bridge line 85 "You are Otto…", chunk grep, identity smoke
-test), TV-verified by Sam 2026-11-28 (voice name → Otto, placeholder, wordmark unchanged).
+test), TV-verified 2026-11-28 (voice name → Otto, placeholder, wordmark unchanged).
 **Resolution:** Merged to master 2026-11-28 (`407ff43`). Phase B next.
 
 ---
@@ -29,7 +29,7 @@ test), TV-verified by Sam 2026-11-28 (voice name → Otto, placeholder, wordmark
 
 ## 2026-10-30 Wake word control: voice-bridge must relay wakeWordControl to detector
 **Decision:** the HUD sends `wakeWordControl: start/stop` messages over the voice-bridge WebSocket when the lock state changes (WAITING → start, SCANNING → stop). The body's `voice-bridge.py` had no handler for these messages — they were silently dropped. The wake word detector reads `/tmp/hound-wake-word-control` for its start/stop commands. Without the bridge writing to this file, the detector stayed in "not listening" mode and never detected "HOUND". Fixed by adding `handle_wake_word_control()` that writes to the control file, and a `wakeWordControl` handler in the message routing. Also added `voice-bridge.py` to `deploy.sh ITEMS` so it ships on future deploys.
-**Evidence:** after the Oct 29 reboot, HUD logs showed `wakeWordControl: start` messages being sent, but bridge logs showed no handler matching — the messages were silently dropped. Detector logs showed "not listening until HUD sends 'start'" and no triggers. After the fix, bridge logs show `wakeWordControl: start` → control file written → detector "now listening" → triggers fire. Sam confirmed on TV.
+**Evidence:** after the Oct 29 reboot, HUD logs showed `wakeWordControl: start` messages being sent, but bridge logs showed no handler matching — the messages were silently dropped. Detector logs showed "not listening until HUD sends 'start'" and no triggers. After the fix, bridge logs show `wakeWordControl: start` → control file written → detector "now listening" → triggers fire. Confirmed on TV.
 **Pattern:** when a bridge message type is not in the handler list, it is silently dropped. Always check the bridge's routing for every message type the HUD sends.
 
 ---
@@ -71,26 +71,20 @@ training pipeline; it was simply not tried. Pretrained openWakeWord models only 
 reported metrics were meaningless. Judge the model by the TV test, not by the reported metrics.
 **Pattern:** a metric from a tiny test split proves nothing; check that the model's output varies with input.
 
-## 2026-10-24 Identity of the unlock (intent vs reality)
-**Intended:** unlock only for Sam's face and Sam's voice.
-**Today:** the wake word is speaker-independent and the detector maps any detected person to a face match,
-so any person who says the word passes. Docs must say "intended: Sam only; currently: anyone" until real
-matching (`face_recognition` against `face_ref.jpg`, a voice verifier from Sam's samples) ships.
-
 ## 2026-10-23 next.config.js is the config in use
 `next.config.js` (no-cache headers for the kiosk) is tracked and is what the build uses. `next.config.mjs`
 is never read when `.js` exists, so its `ignoreBuildErrors` never applied. That is good: `tsc` must block bad
 builds. Plan: archive the `.mjs` in its own change and prove it with a deploy.
 
-## 2026-10-22 Commit policy (replaces "Sam commits" and PROJECT-LOG decision 8.6)
+## 2026-10-22 Commit policy
 Ollie commits on `work/<topic>` branches, by exact path, never to `master`, never pushes. Commit BEFORE
-deploying so the SHA stamped into `DEPLOY_INFO` exists in git. Sam's TV check gates the merge to `master`.
+deploying so the SHA stamped into `DEPLOY_INFO` exists in git. The owner's TV check gates the merge to `master`.
 **Why:** uncommitted work piled up across cards and nobody could say what was running on the body.
 
 ## 2026-10-22 Repo layout and guardrails
 The git root is the home directory, not the project. A pre-commit hook blocks any staged file outside
-`hermes-workspace/hound/` and `.hermes/profiles/ollie/REF-*`. There is no remote. The old GitHub repo was made
-private; a fresh repo with only HOUND files is the plan if this goes public.
+`hermes-workspace/hound/` and `.hermes/profiles/ollie/REF-*`. The working repo has no remote;
+this public repo is a fresh curated build with only HOUND files.
 **Pattern:** with a home-directory repo, never use wildcard adds.
 
 ## 2026-10-22 Deploy gate is `scripts/deploy.sh`
@@ -104,7 +98,7 @@ gate, "BUILD_ID mismatch → wipe before extract" (2026-10-18) and the `.next.pr
 
 ## 2026-10-22 Credentials
 The body password was rotated and ssh uses a key. Passwords in docs and skills are gone. Treat any password
-that ever appeared in a doc, skill or chat as burned. The old repo history may still contain old versions.
+that ever appeared in a doc, skill or chat as burned.
 
 ## 2026-10-22 Kiosk profile is not a cache
 `chromium-kiosk` is a **user** unit with `--user-data-dir=/tmp/chromium-profile`. That directory holds the
@@ -179,7 +173,7 @@ Brain copies of scripts had stale ports (8082/8083) while the body ran 8084/8085
 
 ## 2026-10-28 Lock design: single lockState decides all unlock behavior
 **Decision:** one `lockState` (UNLOCKED, WAITING, SCANNING, PASSWORD) controls the wake word listener, the face detector, and the password box. Only a correct password unlocks. A bridge message of type "unlocked" is ignored.
-**Evidence:** `lib/lock-fsm.ts` + 12 tests, deployed febf110, 6-step TV check passed by Sam on 2026-10-28.
+**Evidence:** `lib/lock-fsm.ts` + 12 tests, deployed febf110, 6-step TV check passed on 2026-10-28.
 
 ## 2026-11-15 D8 Polling batch: tree-shake fix + React hook-call fix
 **Bug (tree-shake):** `poll-batch.ts` was absent from all client chunks. Turbopack treated it as server-side code. **Fix:** `"use client"` as line 1. Deployed 2026-11-15 (SHA 7b130d5), TV-verified.
@@ -188,8 +182,8 @@ Brain copies of scripts had stale ports (8082/8083) while the body ran 8084/8085
 
 ## 2026-10-28 Camera feed: delay and freeze came from frame backlog and undrained ffmpeg pipe
 **Decision:** the fix is in `mjpeg-stream.py`: newest-frame-only reader (`read1()`), publish only the newest complete frame, `-nostdin -nostats -loglevel warning`, a stderr drain thread. Not a stale-connection issue.
-**Evidence:** reproduced both bugs (delay = frames queued up, freeze = undrained output), fixed, feed alive, Sam confirmed on TV.
+**Evidence:** reproduced both bugs (delay = frames queued up, freeze = undrained output), fixed, feed alive, confirmed on TV.
 
-## 2026-10-28 Process: cloud session writes multi-file changes as a tested patch; Ollie applies with a guarded script
-**Decision:** for changes touching several files (camera fix, lock flow), have the cloud session write the code + tests as a patch, then Ollie applies and deploys via the guarded script. Hand-editing across 3 files caused a break on Oct 27.
-**Evidence:** camera and lock code were written by a cloud model, applied by Ollie's script, deployed via deploy.sh, TV-verified.
+## 2026-10-28 Process: multi-file changes land as a tested patch; Ollie applies with a guarded script
+**Decision:** for changes touching several files (camera fix, lock flow), have the code + tests written as one tested patch, then Ollie applies and deploys via the guarded script. Hand-editing across 3 files caused a break on Oct 27.
+**Evidence:** the camera and lock fixes were written as a tested patch, applied by Ollie's script, deployed via deploy.sh, TV-verified.

@@ -6,7 +6,7 @@ Companion to [README.md](README.md). This document describes how the system is p
 
 The system runs on two physical machines on a home LAN:
 
-- **Brain** — the build and inference machine. Serves 14 local models via llama-swap across two V100s, hosts Qdrant + Hindsight (memory) in Docker, builds the HUD, and runs the deploy gate.
+- **Brain** — the build and inference machine. Serves 17 registered models via llama-swap across three V100s, hosts Qdrant + Hindsight (memory) in Docker, builds the HUD, and runs the deploy gate.
 - **Body** — the interaction machine. A 4-core, CPU-only box connected to the TV: camera, mic, speakers, Chromium kiosk, and nine systemd services.
 
 The split exists because of a lesson from a retired predecessor: an earlier two-PC setup used ggml RPC to split model inference across machines. It worked, but it was brittle — boot-order coupling, protocol version mismatches between the two ends, and latency that made it unusable for interactive work. HOUND's split is different: the body runs *nothing* that depends on the brain being up for basic operation. The brain is an enhancement (escalation lane), not a dependency. When the brain is down, the body still wakes, still answers simple intents, still shows the HUD.
@@ -37,7 +37,7 @@ audio chunks → energy VAD → librosa MFCC (13 coeffs, 80 frames) → LSTM (2 
 
 ~56K parameters, exported to ONNX (227 KB) so the body needs no ML framework. Commercial options (Porcupine) were evaluated and rejected: cloud account dependency conflicts with the local-first constraint.
 
-**The hard lesson:** the first trained model validated at 0.97 on a held-out set and scored 0.01 in production — the training environment and the deployment environment saw different audio. Metrics from a lab split mean nothing here. The model is judged by TV tests: does it wake when Sam says "HOUND," and does it stay quiet otherwise. The threshold was tuned against real living-room audio (TV noise, reverb, distance), not against a validation curve.
+**The hard lesson:** the first trained model validated at 0.97 on a held-out set and scored 0.01 in production — the training environment and the deployment environment saw different audio. Metrics from a lab split mean nothing here. The model is judged by TV tests: does it wake when the user says "HOUND," and does it stay quiet otherwise. The threshold was tuned against real living-room audio (TV noise, reverb, distance), not against a validation curve.
 
 ## Vision pipeline
 

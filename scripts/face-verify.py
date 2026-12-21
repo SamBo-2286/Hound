@@ -14,7 +14,7 @@ Usage:
   python3 face-verify.py --image /path/to/photo.jpg --reference /home/ollie/.hound/face_ref.jpg
 
 Returns:
-  0 if match (writes /tmp/face-match.json with match=true, identity="sam")
+  0 if match (writes /tmp/face-match.json with match=true, identity="owner")
   1 if no match (writes /tmp/face-match.json with match=false, identity="other"/"none")
   2 if error (no face found, missing files, etc.)
 """
@@ -171,7 +171,7 @@ def verify(snapshot_url=None, image_path=None, reference_path=None, encodings_di
 
         match, identity, dist = verify_against_encodings(snapshot_enc, ref_encodings)
         reason = f"Match with {identity}" if match else f"No match (distance: {dist:.3f}, threshold: {FACE_MATCH_THRESHOLD})"
-        return match, identity if match else ("sam" if dist < 0.8 else "other"), dist, reason
+        return match, identity if match else ("owner" if dist < 0.8 else "other"), dist, reason
 
     elif reference_path:
         # Legacy mode: compare against a single reference image
@@ -200,7 +200,7 @@ def verify(snapshot_url=None, image_path=None, reference_path=None, encodings_di
         distance = face_recognition.face_distance([ref_enc], snap_enc)[0]
         match = bool(result[0])
         reason = "Match" if match else f"No match (distance: {distance:.3f})"
-        return match, "sam" if match else "other", float(distance), reason
+        return match, "owner" if match else "other", float(distance), reason
 
     return False, "none", 0.0, "Must provide --encodings or --reference"
 

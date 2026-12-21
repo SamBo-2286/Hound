@@ -42,15 +42,15 @@ GRAPH_JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grap
 LAYOUT_SEED = 42
 
 # ── Escalation (Phase C: Ollie link) ──
-# POST /api/escalate runs Sam's question through the real ollie profile one-shot.
+# POST /api/escalate runs the user's question through the real ollie profile one-shot.
 # One escalation at a time (_escalate_lock); hard 180s cap.
 HERMES_BIN = os.environ.get("HERMES_BIN", os.path.expanduser("~/.local/bin/hermes"))
 OLLIE_HOME = os.environ.get("HERMES_PROFILE", os.path.expanduser("~/.hermes/profiles/ollie"))
 ESCALATE_TIMEOUT = 180
 ESCALATE_MAX_QUESTION = 2000
 ESCALATE_WRAP = (
-    "Otto, the home voice assistant on the body computer, has escalated Sam's question to you. "
-    "Sam said: \"{q}\". Answer Sam. Your answer will be read aloud by text-to-speech: "
+    "Otto, the home voice assistant on the body computer, has escalated the user's question to you. "
+    "The user said: \"{q}\". Answer the user. Your answer will be read aloud by text-to-speech: "
     "3 to 4 short plain sentences, no markdown, no code blocks, no lists. "
     "If the real work needs more than a quick action, say in those sentences what you did or will do."
 )
