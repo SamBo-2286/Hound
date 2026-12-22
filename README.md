@@ -28,21 +28,22 @@ The body runs a hard load-average budget (< 1.5) — every polling or inference 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    CAM["C920 camera"] --> FF["ffmpeg MJPEG :8084"]
-    FF --> DET["YOLOv8n detector :18765"]
-    MIC["Mic"] --> WH["Whisper STT :8090"]
-    WH --> BR["voice bridge :8092"]
-    WAKE["wake word ONNX on CPU"] --> BR
-    BR --> INT{"intent layer"}
-    INT -->|"fast lane"| LLM["3B VLM :8093 on CPU"]
-    INT -->|"escalation"| GW["brain gateway"]
-    GW --> MAIN["main AI on V100s"]
-    LLM --> TTS["TTS :8091"]
-    MAIN --> TTS
-    BR --> HUD["Next.js HUD :3000"]
-    HUD --> KIOSK["Chromium kiosk to TV"]
+```
+BODY — CPU-only box, load budget < 1.5
+
+  C920 camera → ffmpeg MJPEG (:8084)
+                 ├→ YOLOv8n detector (:18765) → motion alerts
+                 └→ HUD camera-as-eyes views
+
+  Mic → Whisper STT (:8090) ┐
+  Wake word (ONNX, CPU) ────┴→ voice bridge (:8092)
+                               ├→ Next.js HUD (:3000) → Chromium kiosk → TV
+                               └→ intent layer
+                                    ├─ fast lane: 3B VLM on body (:8093, CPU)
+                                    └─ escalation: HTTP over LAN → brain gateway → main AI
+                                         (brain: 3× V100, llama-swap, 17 registered models)
+
+  Both lanes → TTS (:8091) → speakers
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design: pipelines, state machines, deploy gate, and the design constraints that shaped everything.
