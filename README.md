@@ -1,10 +1,14 @@
 # HOUND
 
+![HOUND lock screen — say the wake word and the system unlocks](public/images/readme-hero.png)
+
 A local-first, two-machine AI assistant system. **HOUND** is the infrastructure; **Otto** is the voice assistant that lives on it. No cloud dependencies, no per-token billing, no conversation leaves the house.
 
 Everything runs on hardware I own: a 4-core, CPU-only mini-PC facing the TV, and a build/inference machine with three Tesla V100s. The constraints are the design.
 
 > **Status:** 15+ features deployed and verified on the living-room TV. Actively developed.
+
+> **About this repo:** a curated public snapshot. The full development history — 238 commits since October 2026 — lives in the private working repo; this repo carries the source, docs, and demo.
 
 **Demo:** full walk-through — wake word → voice query → HUD response → escalation to the main AI. **[Watch on YouTube](https://youtu.be/affCPA8estw)** — streams in-browser, no download; raw files also on this repo's [GitHub Releases](https://github.com/SamBo-2286/Hound/releases) page.
 
@@ -16,6 +20,14 @@ Everything runs on hardware I own: a 4-core, CPU-only mini-PC facing the TV, and
 - **TV HUD** — a Next.js kiosk: lock screen with lock-FSM, avatar states, chat, settings, motion alerts. All state flows through one stable-reference hook.
 - **Memory loop** — interactions are logged append-only on the body; a weekly extraction job distills them into the assistant's living guide and a compact system prompt. The assistant gets to know the house without a cloud service.
 - **Escalation** — hard or ambiguous questions route over the LAN to the brain, where the main AI answers and the reply is spoken back on the TV.
+
+## Debugging stories (short version)
+
+- **58,000 WebSocket reconnects in 30 minutes** — one unstable render reference made every effect tear down and rebuild per render. One stable object fixed it; the commit became a load-bearing rule.
+- **2s → 78s reply death spiral** — five leaked ffmpeg encoders pinned a 4-core box at load 5.8. Every subprocess now ships with a reap path.
+- **Wake word: 0.97 in validation, 0.01 in production** — training clips came from a different mic, distance, and room. Now every clip is recorded on the deployment hardware.
+
+Full write-ups in the [case study](docs/case-study-hound.md); the running incident log is [DECISIONS.md](docs/DECISIONS.md).
 
 ## Hardware
 
@@ -73,6 +85,17 @@ Nothing reaches the TV without passing the gate: build → full tar → body wip
 3. **TV-verified** — checked on the actual display, by a human, in the living room
 
 Only the third one counts as done.
+
+## How this was built
+
+Built with AI coding assistance — agent-driven development under human review. I set the design and constraints, ran the hardware (both machines, GPUs, camera, mic, TV), and verified every feature on the actual display myself before it counted as shipped. The AI wrote code; the design calls, the incidents, and the rules in DECISIONS.md are mine. Happy to walk through any part of it.
+
+## Known limitations
+
+- **Trusted-network only.** Services bind to 0.0.0.0 on the home LAN (ufw default-deny, Tailscale for remote access) — built for one trusted household, not the internet. Single owner; no multi-user auth.
+- **Personal project, not a product.** All-rights-reserved; built for my house. No support guarantees, no packaging, no multi-platform testing.
+- **Numbers are hardware-specific.** The fast lane's ~0.6 tok/s and the <1.5 load budget describe an i5-7400 CPU-only body; the 70–110 tok/s escalation lane describes 3× V100-SXM2 without NVLink. Neither generalizes to other hardware.
+- **One voice, one keyword, one room.** The wake word is tuned to my voice and my living-room acoustics by design — not a general detector.
 
 ## What's not in this repo
 
