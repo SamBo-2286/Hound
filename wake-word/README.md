@@ -11,7 +11,7 @@ audio chunks → energy VAD → MFCC (librosa, 13 coeffs, 80 frames)
 
 - **~56K parameters**, 227 KB ONNX (`hound_classifier.onnx`), trained on a V100, inferred on CPU.
 - Commercial alternatives (Porcupine) were evaluated and rejected — a cloud account dependency conflicts with the local-first constraint.
-- Runtime detectors: `hound-wake-word-detector.py` (v1) and `hound-wake-word-detector-v2.py` (current).
+- Runtime detector: `hound-wake-word-detector-v2.py`; the superseded v1 lives in `archive/`.
 
 ## What's here
 
@@ -20,14 +20,15 @@ audio chunks → energy VAD → MFCC (librosa, 13 coeffs, 80 frames)
 | `train-hound-classifier.py` / `-v2.py` | Train the MFCC+LSTM classifier from a samples directory |
 | `train-hound-keyword.py` | Porcupine-path keyword trainer (kept for the record; not used in production) |
 | `copy-and-train.py`, `diagnose-features.py` | Sample staging and feature diagnostics |
-| `hound-wake-word-detector*.py` | Runtime detectors (energy VAD + MFCC + ONNX inference) |
+| `hound-wake-word-detector-v2.py` | Runtime detector (energy VAD + MFCC + ONNX inference) |
+| `archive/` | The superseded v1 detector, kept for reference |
 | `fix-c920-mic-gain.sh` | Mic gain fix for the C920 (input-device tuning) |
 | `hound_classifier.onnx` + `hound_metadata.json` | The trained model and its normalization metadata |
 | `training-guide.md` | How the training data was recorded and why |
 
 ## What's not here
 
-**The training audio.** 89 clips (39 positive "HOUND" samples, 50 negatives) of personal voice recordings live on the body, not in this repo — see [../EXCLUDED.md](../EXCLUDED.md). To retrain from scratch: record samples per `training-guide.md`, point the trainers at them (`HOUND_SAMPLES_DIR` for `diagnose-features.py`), and run training.
+**The training audio.** 89 clips (39 positive "HOUND" samples, 50 negatives) of personal voice recordings live on the body, not in this repo — see [../docs/EXCLUDED.md](../docs/EXCLUDED.md). To retrain from scratch: record samples per `training-guide.md`, point the trainers at them (`HOUND_SAMPLES_DIR` for `diagnose-features.py`), and run training.
 
 ## The lesson this directory exists for
 

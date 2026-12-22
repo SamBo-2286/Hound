@@ -18,7 +18,7 @@ No credentials, API keys, or tokens appear anywhere in this repo. The escalation
 
 ## Internal working documents
 
-Operational and AI-assisted-development workflow docs (status files, backlogs, session closures, work orders, design briefs, reference notes) belong to the private working tree, not to a public audience. The engineering history worth sharing is preserved in [docs/DECISIONS.md](docs/DECISIONS.md) — real incidents, decisions, and patterns — and in the project's case study.
+Operational and AI-assisted-development workflow docs (status files, backlogs, session closures, work orders, design briefs, reference notes) belong to the private working tree, not to a public audience. The engineering history worth sharing is preserved in [DECISIONS.md](DECISIONS.md) — real incidents, decisions, and patterns — and in the project's case study.
 
 Also excluded: an early wake-word evaluation report (metrics from a model whose lab numbers didn't survive production; the honest version of that story is in the case study) and a legacy deploy script (superseded by the deploy gate in `deploy/`).
 

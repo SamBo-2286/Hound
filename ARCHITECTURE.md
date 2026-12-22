@@ -1,12 +1,12 @@
 # HOUND Architecture
 
-Companion to [README.md](README.md). This document describes how the system is put together and, more importantly, *why* — the constraints and incidents that shaped each decision are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
+Companion to [README.md](README.md): how the system is put together and, more importantly, *why*. The constraints and incidents that shaped each decision are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## The two-machine split
 
 The system runs on two physical machines on a home LAN:
 
-- **Brain** — the build and inference machine. Serves 17 registered models via llama-swap across three V100s, hosts Qdrant + Hindsight (memory) in Docker, builds the HUD, and runs the deploy gate.
+- **Brain** — the build and inference machine. Serves 17 registered models via llama-swap across three V100s, hosts the Hindsight memory store in Docker (embedded Postgres), builds the HUD, and runs the deploy gate.
 - **Body** — the interaction machine. A 4-core, CPU-only box connected to the TV: camera, mic, speakers, Chromium kiosk, and nine systemd services.
 
 The split exists because of a lesson from a retired predecessor: an earlier two-PC setup used ggml RPC to split model inference across machines. It worked, but it was brittle — boot-order coupling, protocol version mismatches between the two ends, and latency that made it unusable for interactive work. HOUND's split is different: the body runs *nothing* that depends on the brain being up for basic operation. The brain is an enhancement (escalation lane), not a dependency. When the brain is down, the body still wakes, still answers simple intents, still shows the HUD.
