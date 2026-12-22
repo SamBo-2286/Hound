@@ -30,18 +30,19 @@ The body runs a hard load-average budget (< 1.5) — every polling or inference 
 
 ```mermaid
 flowchart LR
-    CAM[C920 camera] --> FF[ffmpeg → MJPEG :8084]
-    FF --> DET[YOLOv8n detector :18765]
-    MIC[Mic] --> WH[Whisper STT :8090]
-    WH --> BR[voice bridge :8092]
-    WAKE[wake word ONNX, CPU] --> BR
-    BR --> INT{intent layer}
-    INT -->|fast lane| LLM[3B VLM :8093, CPU]
-    INT -->|escalation| GW[brain gateway] --> MAIN[main AI, V100s]
-    LLM --> TTS[TTS :8091]
+    CAM["C920 camera"] --> FF["ffmpeg MJPEG :8084"]
+    FF --> DET["YOLOv8n detector :18765"]
+    MIC["Mic"] --> WH["Whisper STT :8090"]
+    WH --> BR["voice bridge :8092"]
+    WAKE["wake word ONNX on CPU"] --> BR
+    BR --> INT{"intent layer"}
+    INT -->|"fast lane"| LLM["3B VLM :8093 on CPU"]
+    INT -->|"escalation"| GW["brain gateway"]
+    GW --> MAIN["main AI on V100s"]
+    LLM --> TTS["TTS :8091"]
     MAIN --> TTS
-    BR --> HUD[Next.js HUD :3000]
-    HUD --> KIOSK[Chromium kiosk → TV]
+    BR --> HUD["Next.js HUD :3000"]
+    HUD --> KIOSK["Chromium kiosk to TV"]
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design: pipelines, state machines, deploy gate, and the design constraints that shaped everything.
@@ -78,3 +79,10 @@ Training audio, face references, interaction logs, credentials, and personal vau
 - [Case study](docs/case-study-hound.md): the full build story, incidents, and lessons
 - [Journey](docs/the-journey.md): from old hardware and retired RPC clusters to this system
 - [Memory migration](docs/memory-migration.md): the build-vs-switch decision (Honcho → Hindsight)
+
+## Contact
+
+- **Email:** samgross1813@gmail.com
+- **GitHub:** [github.com/SamBo-2286](https://github.com/SamBo-2286)
+
+Questions, opportunities, or code review welcome — the demo video above shows the system running end to end.
