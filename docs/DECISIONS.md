@@ -74,6 +74,7 @@ reported metrics were meaningless. Judge the model by the TV test, not by the re
 `next.config.js` (no-cache headers for the kiosk) is tracked and is what the build uses. `next.config.mjs`
 is never read when `.js` exists, so its `ignoreBuildErrors` never applied. That is good: `tsc` must block bad
 builds. Plan: archive the `.mjs` in its own change and prove it with a deploy.
+**Update 2026-12-22:** `.mjs` has since been removed from this repo.
 
 ## 2026-10-22 Commit policy
 Ollie commits on `work/<topic>` branches, by exact path, never to `master`, never pushes. Commit BEFORE
