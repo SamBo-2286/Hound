@@ -6,7 +6,7 @@ Everything runs on hardware I own: a 4-core, CPU-only mini-PC facing the TV, and
 
 > **Status:** 15+ features deployed and verified on the living-room TV. Actively developed.
 
-**Demo:** full walk-through — wake word → voice query → HUD response → escalation to the main AI. Both captioned cuts live on this repo's [GitHub Releases](https://github.com/SamBo-2286/Hound/releases) page.
+**Demo:** full walk-through — wake word → voice query → HUD response → escalation to the main AI. **[Watch on YouTube](https://youtu.be/affCPA8estw)** — streams in-browser, no download; raw files also on this repo's [GitHub Releases](https://github.com/SamBo-2286/Hound/releases) page.
 
 ## What it does
 
