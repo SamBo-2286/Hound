@@ -9,9 +9,12 @@ import { HudFullBleed } from "./hound-hud"
 const BOOT_WAIT_FILL_MS = 1500
 const BOOT_ARM_FILL_MS = 900
 
-// Login credentials
-const VALID_USER = "ollie"
-const VALID_PASS = "***REMOVED***"
+// Login credentials — injected at build time via NEXT_PUBLIC_ env vars.
+// Never hardcode secrets here; the login check below fails closed when
+// they are unset. Production pattern: validate server-side against the
+// hashed store in app/api/password/route.ts, not a client-side compare.
+const VALID_USER = process.env.NEXT_PUBLIC_HOUND_USER ?? ""
+const VALID_PASS = process.env.NEXT_PUBLIC_HOUND_PASS ?? ""
 
 type Screen = "boot" | "login" | "granted" | "hud"
 
@@ -207,7 +210,7 @@ function LoginFields({ onLogin }: { onLogin: (user: string, pass: string) => voi
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (username.trim() === VALID_USER && password === VALID_PASS) {
+    if (VALID_PASS && username.trim() === VALID_USER && password === VALID_PASS) {
       setError("")
       onLogin(username.trim(), password)
     } else {

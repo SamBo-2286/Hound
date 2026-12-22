@@ -187,3 +187,15 @@ Brain copies of scripts had stale ports (8082/8083) while the body ran 8084/8085
 ## 2026-10-28 Process: multi-file changes land as a tested patch; Ollie applies with a guarded script
 **Decision:** for changes touching several files (camera fix, lock flow), have the code + tests written as one tested patch, then Ollie applies and deploys via the guarded script. Hand-editing across 3 files caused a break on Oct 27.
 **Evidence:** the camera and lock fixes were written as a tested patch, applied by Ollie's script, deployed via deploy.sh, TV-verified.
+
+## 2026-12-22 — Hardcoded lock credentials removed from source
+
+Pre-launch review caught a hardcoded lock-screen username/password in
+`components/hound-screen.tsx`. The repo had been public for about an hour before
+it was caught and re-privatized. Fix: credentials now come from
+`NEXT_PUBLIC_HOUND_*` env vars with a fail-closed login check; git history was
+rewritten with `git filter-repo` so the value appears in no commit; the exposed
+password is treated as compromised and rotated by the owner. Lesson: the
+sanitization sweep checked docs and filenames, not credential-shaped constant
+assignments inside code — grep for `PASS|SECRET|TOKEN` assignments before every
+publish, and prefer server-side validation over client-side compares.
