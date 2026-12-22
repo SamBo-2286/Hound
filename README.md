@@ -1,6 +1,6 @@
 # HOUND
 
-![HOUND lock screen — say the wake word and the system unlocks](public/images/readme-hero.png)
+![HOUND boot screen — arcade attract mode, loading bar running](public/images/readme-hero.png)
 
 A local-first, two-machine AI assistant system. **HOUND** is the infrastructure; **Otto** is the voice assistant that lives on it. No cloud dependencies, no per-token billing, no conversation leaves the house.
 
